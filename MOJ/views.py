@@ -33,6 +33,26 @@ from .models import (
     LegalReview,
 )
 from .permissions import MOJPermission
+
+from accounts.models import Institution
+
+
+def _resolve_moj_institution(user):
+    """Institution to stamp on newly created MOJ records.
+
+    Prefers the user's active MOJ membership; falls back to the MOJ
+    institution itself so that superusers (who may have no membership)
+    can still create records. Returns None only if MOJ does not exist.
+    """
+    membership = (
+        user.institution_memberships
+        .filter(institution__code="MOJ", is_active=True)
+        .select_related("institution")
+        .first()
+    )
+    if membership:
+        return membership.institution
+    return Institution.objects.filter(code="MOJ").first()
 from .serializers import (
     AppealSerializer,
     CaseAssignmentSerializer,
@@ -83,8 +103,10 @@ class MOJCaseViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return MOJCaseWriteSerializer
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -107,8 +129,10 @@ class LegalReviewViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -131,8 +155,10 @@ class CourtCaseViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -155,8 +181,10 @@ class InformationRequestViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -179,8 +207,10 @@ class CourtHearingViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -203,8 +233,10 @@ class CourtOrderViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -227,8 +259,10 @@ class FineViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -251,8 +285,10 @@ class FinePaymentViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -275,8 +311,10 @@ class AppealViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -299,8 +337,10 @@ class CaseAssignmentViewSet(CountyScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        inst = self.request.user.institution_memberships.first()
-        serializer.save(institution=inst, created_by=self.request.user)
+        serializer.save(
+            institution=_resolve_moj_institution(self.request.user),
+            created_by=self.request.user,
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
